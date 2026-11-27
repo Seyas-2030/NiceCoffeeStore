@@ -1,0 +1,61 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Visual Studio
+.vs/
+*.rsuser
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Ll]og/
+[Ll]ogs/
+
+## User-specific files
+*.suo
+*.user
+*.sln.docstates
+appsettings.*.local.json
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+**/[Bb]in/
+**/[Oo]bj/
+
+## NuGet
+*.nupkg
+**/packages/*
+*.nuget.props
+*.nuget.targets
+project.lock.json
+
+## Rider / JetBrains
+.idea/
+*.sln.iml
+
+## macOS
+.DS_Store
+
+## Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## Serilog logs
+logs/
+
+## Local dotnet CLI cache
+.dotnet-cli/
+
+## Uploaded user/menu media (runtime)
+src/NiceCoffee/wwwroot/uploads/
+
+## User Secrets
+secrets.json

@@ -1,0 +1,119 @@
+@model CheckoutViewModel
+@using NiceCoffee.Models.Entities
+@{
+    ViewData["Title"] = "إتمام الدفع";
+}
+
+<div class="py-4">
+    <h2 class="fw-bold text-warning mb-4">
+        <i class="fas fa-credit-card me-2"></i> إتمام الطلب والدفع
+    </h2>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card theme-surface p-4">
+                <form asp-action="Checkout" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Loyalty Points Redemption -->
+                    <div class="p-3 rounded mb-4" style="background: rgba(224,159,62,0.12); border: 1px solid var(--border-color);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold"><i class="fas fa-star text-warning me-1"></i> نقاط الولاء المتاحة:</span>
+                            <span class="badge accent-badge fs-6">@Model.AvailableLoyaltyPoints نقطة</span>
+                        </div>
+                        <label asp-for="PointsToRedeem" class="form-label small text-muted-theme">
+                            استبدال النقاط (كل 100 نقطة = خصم 1 JD)
+                        </label>
+                        <input asp-for="PointsToRedeem" type="number" min="0" max="@Model.AvailableLoyaltyPoints" step="100" class="form-control" />
+                        <span asp-validation-for="PointsToRedeem" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="PaymentMethod" class="form-label fw-bold">طريقة الدفع</label>
+                        <select asp-for="PaymentMethod" id="paymentMethodSelect" class="form-select">
+                            <option value="@((int)PaymentMethod.CashOnDelivery)">الدفع عند الاستلام (نقداً)</option>
+                            <option value="@((int)PaymentMethod.CreditCard)">بطاقة ائتمان / خصم</option>
+                        </select>
+                        <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
+                    </div>
+
+                    <div id="cardDetailsSection" style="display: none;">
+                        <div class="mb-3">
+                            <label asp-for="CardHolderName" class="form-label">اسم حامل البطاقة</label>
+                            <input asp-for="CardHolderName" class="form-control" placeholder="الاسم كما يظهر على البطاقة" />
+                            <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CardNumber" class="form-label">رقم البطاقة</label>
+                            <input asp-for="CardNumber" class="form-control" placeholder="4111111111111111" maxlength="19" dir="ltr" />
+                            <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ExpiryDate" class="form-label">تاريخ الانتهاء</label>
+                                <input asp-for="ExpiryDate" class="form-control" placeholder="MM/YY" maxlength="5" dir="ltr" />
+                                <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Cvv" class="form-label">CVV</label>
+                                <input asp-for="Cvv" class="form-control" placeholder="123" maxlength="4" dir="ltr" />
+                                <span asp-validation-for="Cvv" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="DeliveryNotes" class="form-label">ملاحظات التوصيل (اختياري)</label>
+                        <textarea asp-for="DeliveryNotes" class="form-control" rows="2" placeholder="أي تعليمات إضافية..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-coffee btn-lg w-100">
+                        <i class="fas fa-lock"></i> تأكيد الطلب والدفع
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card theme-surface overflow-hidden">
+                <div class="card-header fw-bold p-3 border-bottom">
+                    ملخص الطلب (@Model.Cart.TotalItems منتجات)
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">@item.Name × @item.Quantity</div>
+                                <div class="small text-muted-theme">@item.CustomizationSummary</div>
+                            </div>
+                            <span class="fw-bold">@item.Subtotal JD</span>
+                        </li>
+                    }
+                    <li class="list-group-item d-flex justify-content-between align-items-center fw-bold fs-5">
+                        <span>المجموع</span>
+                        <span class="text-warning">@Model.Cart.TotalAmount JD</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const select = document.getElementById('paymentMethodSelect');
+            const cardSection = document.getElementById('cardDetailsSection');
+            function toggleCard() {
+                cardSection.style.display = select.value === '@((int)PaymentMethod.CreditCard)' ? 'block' : 'none';
+            }
+            select.addEventListener('change', toggleCard);
+            toggleCard();
+        })();
+    </script>
+}

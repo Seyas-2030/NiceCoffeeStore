@@ -1,0 +1,61 @@
+@model OrderViewModel
+@{
+    ViewData["Title"] = "طلب جديد";
+}
+
+<div class="container py-5">
+    <h2 class="text-center text-warning fw-bold mb-4">
+        ☕ أضف طلبك الخاص
+    </h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body bg-dark text-white rounded">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Name" class="form-control bg-secondary text-white"
+                                   placeholder="اسم الطلب" />
+                            <label asp-for="Name">اسم الطلب</label>
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input asp-for="Price" class="form-control bg-secondary text-white"
+                                   placeholder="السعر" type="number" min="1" />
+                            <label asp-for="Price">السعر (JD)</label>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning btn-lg fw-bold">
+                                <i class="fas fa-plus-circle me-2"></i> أضف الطلب
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <a asp-action="Index" class="text-muted text-decoration-none">
+                    <i class="fas fa-arrow-right me-1"></i> العودة لقائمة الطلبات
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

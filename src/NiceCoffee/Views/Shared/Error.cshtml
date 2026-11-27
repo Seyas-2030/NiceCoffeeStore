@@ -1,0 +1,25 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "خطأ";
+}
+
+<div class="container py-5 text-center">
+    <div class="card shadow-lg border-0 mx-auto" style="max-width: 500px;">
+        <div class="card-body p-5">
+            <i class="fas fa-exclamation-triangle text-danger fa-4x mb-4"></i>
+            <h2 class="fw-bold">حدث خطأ</h2>
+            <p class="text-muted">عذراً، حدث خطأ أثناء معالجة طلبك.</p>
+
+            @if (Model.ShowRequestId)
+            {
+                <p class="small text-muted">
+                    <strong>معرف الطلب:</strong> <code>@Model.RequestId</code>
+                </p>
+            }
+
+            <a asp-controller="Menu" asp-action="Index" class="btn btn-primary mt-3">
+                <i class="fas fa-home me-1"></i> العودة للرئيسية
+            </a>
+        </div>
+    </div>
+</div>

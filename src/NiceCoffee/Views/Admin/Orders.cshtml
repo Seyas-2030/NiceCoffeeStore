@@ -1,0 +1,84 @@
+@model PaginatedList<NiceCoffee.Models.Entities.Order>
+@using NiceCoffee.Models.Entities
+@{
+    ViewData["Title"] = "إدارة طلبات العملاء";
+    var statusFilter = ViewData["StatusFilter"] as OrderStatus?;
+}
+
+<div class="py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="fas fa-list-check text-warning me-2"></i> إدارة طلبات العملاء
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">لوحة المدير</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Status Filter -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Orders" class="btn btn-sm @(statusFilter is null ? "btn-coffee" : "btn-outline-secondary")">الكل</a>
+        <a asp-action="Orders" asp-route-status="@OrderStatus.Pending" class="btn btn-sm @(statusFilter == OrderStatus.Pending ? "btn-coffee" : "btn-outline-secondary")">قيد الانتظار</a>
+        <a asp-action="Orders" asp-route-status="@OrderStatus.Paid" class="btn btn-sm @(statusFilter == OrderStatus.Paid ? "btn-coffee" : "btn-outline-secondary")">مدفوع</a>
+        <a asp-action="Orders" asp-route-status="@OrderStatus.Preparing" class="btn btn-sm @(statusFilter == OrderStatus.Preparing ? "btn-coffee" : "btn-outline-secondary")">قيد التحضير</a>
+        <a asp-action="Orders" asp-route-status="@OrderStatus.Ready" class="btn btn-sm @(statusFilter == OrderStatus.Ready ? "btn-coffee" : "btn-outline-secondary")">جاهز</a>
+        <a asp-action="Orders" asp-route-status="@OrderStatus.Completed" class="btn btn-sm @(statusFilter == OrderStatus.Completed ? "btn-coffee" : "btn-outline-secondary")">مكتمل</a>
+    </div>
+
+    <div class="card theme-surface p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>العميل</th>
+                        <th>الطلب والتخصيص</th>
+                        <th>الإجمالي</th>
+                        <th>تحديث الحالة (إشعار فوري)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">#@order.Id</td>
+                            <td>
+                                <div class="fw-bold">@(order.User?.FullName ?? "عميل")</div>
+                                <div class="small text-muted-theme">@(order.User?.PhoneNumber ?? "")</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold">@order.Name (×@order.Quantity)</div>
+                                @if (!string.IsNullOrEmpty(order.CustomizationDetails))
+                                {
+                                    <div class="small text-muted-theme">@order.CustomizationDetails</div>
+                                }
+                            </td>
+                            <td class="fw-bold text-warning">@order.TotalPrice JD</td>
+                            <td>
+                                <form asp-action="UpdateOrderStatus" method="post" class="d-flex gap-2 align-items-center">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                    <select name="newStatus" class="form-select form-select-sm" style="min-width: 140px;">
+                                        <option value="@((int)OrderStatus.Pending)" selected="@(order.Status == OrderStatus.Pending)">قيد الانتظار</option>
+                                        <option value="@((int)OrderStatus.Paid)" selected="@(order.Status == OrderStatus.Paid)">مدفوع</option>
+                                        <option value="@((int)OrderStatus.Preparing)" selected="@(order.Status == OrderStatus.Preparing)">قيد التحضير ☕</option>
+                                        <option value="@((int)OrderStatus.Ready)" selected="@(order.Status == OrderStatus.Ready)">جاهز للاستلام 🎉</option>
+                                        <option value="@((int)OrderStatus.Completed)" selected="@(order.Status == OrderStatus.Completed)">مكتمل ✅</option>
+                                        <option value="@((int)OrderStatus.Cancelled)" selected="@(order.Status == OrderStatus.Cancelled)">ملغي</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-coffee">تحديث</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

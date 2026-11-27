@@ -1,0 +1,64 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "إنشاء حساب";
+}
+
+<div class="py-4 py-md-5">
+    <div class="row justify-content-center align-items-center">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+            <div class="card theme-surface overflow-hidden" data-aos="fade-up">
+                <div class="card-header text-center text-white fw-bold p-4 border-0"
+                     style="background: linear-gradient(135deg, #6f3e19, #b86b1b); font-size: 1.35rem;">
+                    <i class="fas fa-user-plus me-2"></i> إنشاء حساب جديد
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Register" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="FullName" class="form-control" placeholder="الاسم الكامل" autofocus />
+                            <label asp-for="FullName">الاسم الكامل</label>
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Email" class="form-control" placeholder="البريد الإلكتروني" />
+                            <label asp-for="Email">البريد الإلكتروني</label>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Password" class="form-control" placeholder="كلمة المرور" type="password" />
+                            <label asp-for="Password">كلمة المرور</label>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="تأكيد كلمة المرور" type="password" />
+                            <label asp-for="ConfirmPassword">تأكيد كلمة المرور</label>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-coffee btn-lg rounded-pill">
+                                <i class="fas fa-check-circle"></i> تسجيل الحساب
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="mb-0 text-muted-theme">
+                                لديك حساب بالفعل؟
+                                <a asp-action="Login" class="fw-bold text-warning text-decoration-none">تسجيل الدخول</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,60 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+}
+
+<div class="py-4 py-md-5">
+    <div class="row justify-content-center align-items-center">
+        <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+            <div class="card theme-surface overflow-hidden" data-aos="fade-up">
+                <div class="card-header text-center text-white fw-bold p-4 border-0"
+                     style="background: linear-gradient(135deg, #3b2618, #8c4f20); font-size: 1.35rem;">
+                    <i class="fas fa-lock me-2"></i> تسجيل الدخول
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Email" class="form-control" placeholder="البريد الإلكتروني" autofocus />
+                            <label asp-for="Email">البريد الإلكتروني</label>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Password" class="form-control" placeholder="كلمة المرور" type="password" />
+                            <label asp-for="Password">كلمة المرور</label>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label">تذكرني</label>
+                            </div>
+                            <a asp-action="ForgotPassword" class="small text-warning text-decoration-none">نسيت كلمة المرور؟</a>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-coffee btn-lg rounded-pill">
+                                <i class="fas fa-sign-in-alt"></i> دخول
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="mb-0 text-muted-theme">
+                                ليس لديك حساب؟
+                                <a asp-action="Register" class="fw-bold text-warning text-decoration-none">إنشاء حساب جديد</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

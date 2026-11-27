@@ -1,0 +1,67 @@
+@model AdminMenuItemViewModel
+@using NiceCoffee.Models.Entities
+@{
+    ViewData["Title"] = "إضافة مشروب جديد";
+}
+
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card theme-surface p-4">
+                <h3 class="fw-bold mb-4"><i class="fas fa-plus-circle text-warning me-2"></i> إضافة مشروب جديد</h3>
+                <form asp-action="CreateMenuItem" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-bold"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Price" class="form-label fw-bold"></label>
+                            <input asp-for="Price" type="number" min="1" class="form-control" />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Category" class="form-label fw-bold"></label>
+                            <select asp-for="Category" class="form-select">
+                                <option value="@((int)MenuCategory.Hot)">ساخنة</option>
+                                <option value="@((int)MenuCategory.Cold)">باردة</option>
+                                <option value="@((int)MenuCategory.Specialty)">قهوة مختصة</option>
+                                <option value="@((int)MenuCategory.Desserts)">حلويات</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ImageFile" class="form-label fw-bold"></label>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="IsAvailable" class="form-check-input" />
+                        <label asp-for="IsAvailable" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-coffee px-4">حفظ المشروب</button>
+                        <a asp-action="Menu" class="btn btn-outline-secondary">إلغاء</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

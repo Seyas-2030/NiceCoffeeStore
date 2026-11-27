@@ -1,0 +1,110 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "سلة التسوق";
+}
+
+<div class="py-4">
+    <h2 class="fw-bold text-warning mb-4">
+        <i class="fas fa-shopping-cart me-2"></i> سلة التسوق
+    </h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+    }
+
+    @if (Model.Items.Any())
+    {
+        <div class="card theme-surface p-3 p-md-4 mb-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>المنتج والتخصيص</th>
+                            <th class="text-center">السعر</th>
+                            <th class="text-center">الكمية</th>
+                            <th class="text-center">المجموع</th>
+                            <th class="text-center">إزالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@item.Name</div>
+                                    <div class="small text-muted-theme">@item.CustomizationSummary</div>
+                                </td>
+                                <td class="text-center">@item.UnitPrice JD</td>
+                                <td class="text-center" style="min-width: 140px;">
+                                    <form asp-action="UpdateQuantity" method="post" class="d-flex justify-content-center gap-1">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="cartKey" value="@item.CartKey" />
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="50"
+                                               class="form-control form-control-sm text-center" style="width: 70px;" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="تحديث">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                                <td class="text-center fw-bold text-warning">@item.Subtotal JD</td>
+                                <td class="text-center">
+                                    <form asp-action="Remove" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="cartKey" value="@item.CartKey" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-3">
+                <span class="fs-5 fw-bold">الإجمالي الكلي:</span>
+                <span class="fs-4 fw-bold text-warning">@Model.TotalAmount JD</span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <form asp-action="Clear" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="fas fa-trash-alt"></i> إفراغ السلة
+                </button>
+            </form>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Menu" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-right"></i> متابعة التسوق
+                </a>
+                <a asp-action="Checkout" class="btn btn-coffee btn-lg px-4">
+                    <i class="fas fa-credit-card"></i> إتمام الدفع (@Model.TotalAmount JD)
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card theme-surface text-center py-5">
+            <i class="fas fa-shopping-basket fa-4x text-muted-theme mb-3"></i>
+            <p class="text-muted-theme fs-5">سلة التسوق فارغة حالياً</p>
+            <div>
+                <a asp-controller="Menu" asp-action="Index" class="btn btn-coffee px-4">
+                    <i class="fas fa-mug-hot"></i> تصفح المشروبات
+                </a>
+            </div>
+        </div>
+    }
+</div>

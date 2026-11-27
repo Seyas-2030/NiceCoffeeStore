@@ -1,0 +1,118 @@
+@model PaginatedList<NiceCoffee.Models.Entities.Order>
+@using NiceCoffee.Models.Entities
+@{
+    ViewData["Title"] = "طلباتي";
+}
+
+<div class="py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="fas fa-receipt text-warning me-2"></i> طلباتي
+        </h2>
+        <a asp-controller="Menu" asp-action="Index" class="btn btn-coffee">
+            <i class="fas fa-plus-circle"></i> طلب جديد
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="card theme-surface p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الطلب</th>
+                            <th class="text-center">الكمية</th>
+                            <th class="text-center">الإجمالي</th>
+                            <th class="text-center">الحالة</th>
+                            <th class="text-center">التاريخ</th>
+                            <th class="text-center">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            var (badgeClass, statusText) = order.Status switch
+                            {
+                                OrderStatus.Pending => ("bg-secondary", "قيد الانتظار"),
+                                OrderStatus.Paid => ("bg-info text-dark", "مدفوع"),
+                                OrderStatus.Preparing => ("bg-warning text-dark", "قيد التحضير ☕"),
+                                OrderStatus.Ready => ("bg-primary", "جاهز للاستلام 🎉"),
+                                OrderStatus.Completed => ("bg-success", "مكتمل ✅"),
+                                OrderStatus.Cancelled => ("bg-danger", "ملغي"),
+                                _ => ("bg-secondary", order.Status.ToString())
+                            };
+                            <tr>
+                                <td class="fw-bold">#@order.Id</td>
+                                <td>
+                                    <div class="fw-bold">@order.Name</div>
+                                    @if (!string.IsNullOrEmpty(order.CustomizationDetails))
+                                    {
+                                        <div class="small text-muted-theme">@order.CustomizationDetails</div>
+                                    }
+                                </td>
+                                <td class="text-center">@order.Quantity</td>
+                                <td class="text-center fw-bold text-warning">@order.TotalPrice JD</td>
+                                <td class="text-center">
+                                    <span class="badge @badgeClass px-2 py-1">@statusText</span>
+                                </td>
+                                <td class="text-center small text-muted-theme">@order.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit" asp-route-id="@order.Id" class="btn btn-outline-primary" title="تعديل">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@order.Id" class="btn btn-outline-danger" title="حذف">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="التنقل بين الصفحات" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex - 1)">السابق</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex + 1)">التالي</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="card theme-surface text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted-theme mb-3"></i>
+            <p class="text-muted-theme fs-5">لا توجد طلبات بعد</p>
+            <div>
+                <a asp-controller="Menu" asp-action="Index" class="btn btn-coffee">
+                    <i class="fas fa-mug-hot"></i> اطلب الآن
+                </a>
+            </div>
+        </div>
+    }
+</div>

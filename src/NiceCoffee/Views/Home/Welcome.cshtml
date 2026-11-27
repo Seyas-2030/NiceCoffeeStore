@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "أهلاً بك";
+    var customerName = ViewData["CustomerName"]?.ToString() ?? "ضيفنا العزيز";
+    var customerAvatar = ViewData["CustomerAvatar"]?.ToString();
+}
+
+<div class="py-3 py-md-4">
+    <!-- Hero Welcome Section (Jordanian Dialect) -->
+    <section class="hero-glass p-4 p-md-5 mb-5" data-aos="fade-up">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8 text-center text-lg-start">
+                <span class="badge accent-badge px-3 py-2 rounded-pill mb-3">
+                    <i class="fas fa-sparkles me-1"></i> منذ عام 2023 — قهوة أردنية بمزاج عالي
+                </span>
+
+                <h1 class="display-5 fw-bold mb-3">
+                    يا هلا ومرحبا فيك، <span class="text-warning">@customerName</span>! ☕✨
+                </h1>
+
+                <p class="lead mb-4 text-muted-theme">
+                    نورت <strong>NiceCoffee</strong>! هون بتلاقي أطيب فنجان قهوة محضّر بحب وعناية عشان يعدّل مزاجك
+                    وين ما كنت. اطلب قهوتك المفضلة بكبسة زر وخلي الباقي علينا!
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    <a asp-controller="Menu" asp-action="Index" class="btn btn-coffee btn-lg px-4">
+                        <i class="fas fa-mug-hot"></i> تصفح قائمة المشروبات
+                    </a>
+                    <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-warning btn-lg px-4">
+                        <i class="fas fa-user-edit"></i> تعديل حسابي
+                    </a>
+                    <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="fas fa-receipt"></i> طلباتي
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-center">
+                @if (!string.IsNullOrEmpty(customerAvatar))
+                {
+                    <img src="@customerAvatar" alt="@customerName" class="profile-avatar-lg mb-3" />
+                }
+                else
+                {
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                         style="width: 120px; height: 120px; background: rgba(224,159,62,0.16); border: 2px solid var(--accent);">
+                        <i class="fas fa-mug-saucer fa-3x text-warning"></i>
+                    </div>
+                }
+                <h5 class="fw-bold mb-1">@customerName</h5>
+                <p class="small text-muted-theme mb-0">عضو مميز في عائلة NiceCoffee</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Store, Goal, Owner (Salaheddin) & History (Since 2023) -->
+    <div class="row g-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-4">
+            <div class="card coffee-card h-100 p-4">
+                <div class="mb-3 text-warning fs-2">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h4 class="fw-bold mb-2">هدفنا ورؤيتنا</h4>
+                <p class="text-muted-theme mb-0">
+                    هدفنا في <strong>NiceCoffee</strong> نوفرلك تجربة طلب قهوة سريعة، سهلة، وممتعة —
+                    من القهوة التركية الأصيلة للإسبريسو واللاتيه بأعلى جودة وأفضل سعر.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card coffee-card h-100 p-4">
+                <div class="mb-3 text-warning fs-2">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h4 class="fw-bold mb-2">صاحب الموقع</h4>
+                <p class="text-muted-theme mb-0">
+                    تم تأسيس وتطوير هذا المتجر بواسطة <strong>Salaheddin</strong> (صلاح الدين)،
+                    بشغف يجمع بين عالم القهوة المختصة وهندسة البرمجيات الحديثة.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card coffee-card h-100 p-4">
+                <div class="mb-3 text-warning fs-2">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h4 class="fw-bold mb-2">تاريخنا (منذ 2023)</h4>
+                <p class="text-muted-theme mb-0">
+                    انطلقنا عام <strong>2023</strong> بفكرة بسيطة، واليوم مستمرين بالتطوير لنقدّم لك
+                    خدمة موثوقة، سلة تسوق سريعة، وخيارات دفع مرنة تناسبك.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

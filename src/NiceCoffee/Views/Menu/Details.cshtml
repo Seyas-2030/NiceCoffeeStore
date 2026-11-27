@@ -1,0 +1,160 @@
+@model MenuDetailsViewModel
+@using NiceCoffee.Models.Entities
+@{
+    ViewData["Title"] = $"تفاصيل - {Model.MenuItem.Name}";
+    var item = Model.MenuItem;
+}
+
+<div class="py-4">
+    <div class="row g-4">
+        <!-- Drink Details & Customization -->
+        <div class="col-lg-7">
+            <div class="card theme-surface overflow-hidden">
+                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                {
+                    <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name"
+                         style="max-height: 360px; object-fit: cover;" />
+                }
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="fw-bold mb-0">@item.Name</h2>
+                        <span class="badge accent-badge fs-5 px-3 py-2">@item.Price JD</span>
+                    </div>
+
+                    <div class="mb-3">
+                        @if (Model.ReviewCount > 0)
+                        {
+                            <span class="text-warning fw-bold">
+                                <i class="fas fa-star"></i> @Model.AverageRating / 5
+                            </span>
+                            <span class="text-muted-theme small">(@Model.ReviewCount تقييم)</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted-theme small">لا توجد تقييمات بعد</span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(item.Description))
+                    {
+                        <p class="text-muted-theme fs-5 mb-4">@item.Description</p>
+                    }
+
+                    @if (item.IsAvailable)
+                    {
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="border-top pt-4">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="menuItemId" value="@item.Id" />
+
+                            <h5 class="fw-bold mb-3"><i class="fas fa-sliders text-warning me-2"></i> خصّص مشروبك</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-sm-4">
+                                    <label class="form-label small fw-bold">الحجم</label>
+                                    <select name="size" class="form-select">
+                                        <option value="@((int)DrinkSize.Small)">صغير</option>
+                                        <option value="@((int)DrinkSize.Medium)" selected>وسط</option>
+                                        <option value="@((int)DrinkSize.Large)">كبير (+1 JD)</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label small fw-bold">السكر</label>
+                                    <select name="sugar" class="form-select">
+                                        <option value="@((int)SugarLevel.NoSugar)">بدون سكر</option>
+                                        <option value="@((int)SugarLevel.Low)">سكر خفيف</option>
+                                        <option value="@((int)SugarLevel.Medium)" selected>سكر وسط</option>
+                                        <option value="@((int)SugarLevel.High)">سكر زيادة</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-4">
+                                    <label class="form-label small fw-bold">الحليب</label>
+                                    <select name="milk" class="form-select">
+                                        <option value="@((int)MilkOption.Regular)" selected>حليب عادي</option>
+                                        <option value="@((int)MilkOption.Oat)">حليب شوفان</option>
+                                        <option value="@((int)MilkOption.Almond)">حليب لوز</option>
+                                        <option value="@((int)MilkOption.None)">بدون حليب</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <input type="number" name="quantity" value="1" min="1" max="20"
+                                       class="form-control text-center" style="width: 90px;" />
+                                <button type="submit" class="btn btn-coffee flex-grow-1">
+                                    <i class="fas fa-cart-plus"></i> أضف للسلة
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline-secondary">رجوع</a>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews & Ratings -->
+        <div class="col-lg-5">
+            <div class="card theme-surface p-4 mb-4">
+                <h4 class="fw-bold mb-3"><i class="fas fa-star text-warning me-2"></i> أضف تقييمك</h4>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success small">@TempData["SuccessMessage"]</div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger small">@TempData["ErrorMessage"]</div>
+                }
+
+                <form asp-action="AddReview" asp-route-id="@item.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">التقييم بالنجوم</label>
+                        <select name="newRating" class="form-select">
+                            <option value="5">⭐⭐⭐⭐⭐ (ممتاز)</option>
+                            <option value="4">⭐⭐⭐⭐ (جيد جداً)</option>
+                            <option value="3">⭐⭐⭐ (جيد)</option>
+                            <option value="2">⭐⭐ (مقبول)</option>
+                            <option value="1">⭐ (ضعيف)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">تعليقك</label>
+                        <textarea name="newComment" class="form-control" rows="3" maxlength="500"
+                                  placeholder="شاركنا رأيك في هذا المشروب..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-coffee w-100">إرسال التقييم</button>
+                </form>
+            </div>
+
+            <div class="card theme-surface p-4">
+                <h5 class="fw-bold mb-3">آراء العملاء (@Model.ReviewCount)</h5>
+                @if (Model.Reviews.Any())
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <div class="border-bottom pb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong>@(review.User?.FullName ?? "عميل")</strong>
+                                    <span class="text-warning small">
+                                        @for (int i = 0; i < review.Rating; i++)
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                    </span>
+                                </div>
+                                <p class="mb-1 small">@review.Comment</p>
+                                <span class="text-muted-theme" style="font-size: 0.75rem;">
+                                    @review.CreatedAt.ToString("yyyy-MM-dd")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted-theme small mb-0">كن أول من يقيّم هذا المشروب!</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
